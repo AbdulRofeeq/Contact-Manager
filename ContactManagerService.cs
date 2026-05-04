@@ -78,9 +78,9 @@ public class ContactManagerService
     public static Contact FindContact(List<Contact> contacts)
     {
         Console.Write("Search name: ");
-        string input = Console.ReadLine();
+        string input = Console.ReadLine()!;
 
-        Contact result = null;
+        Contact result = null!;
 
         foreach (var c in contacts)
         {
@@ -102,16 +102,17 @@ public class ContactManagerService
             Console.WriteLine("\nNo match found for " + input);
         }
 
-        return result;
+        return result!;
     }
 
     public void SearchContact2()
     {
-        Console.Write("Enter name or phone number to searc: ");
+        Console.Write("Enter name or phone number to search: ");
         string searchTerm = Console.ReadLine()!;
 
         var matchingContacts = contacts
-        .Where(c => c.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || c.PhoneNumber.Contains(searchTerm))
+        .Where(c => c.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+            || c.PhoneNumber.Contains(searchTerm))
         .ToList();
 
         if (!matchingContacts.Any())
@@ -120,9 +121,70 @@ public class ContactManagerService
             return;
         }
 
-        foreach(var contact in matchingContacts)
+        foreach (var contact in matchingContacts)
         {
             Console.WriteLine($"Name: {contact.Name}\tPhone Number: {contact.PhoneNumber}");
         }
+    }
+
+    public void UpdateContact()
+    {
+        Console.Write("Enter name of phone contact you want to update: ");
+        string nameToUpdate = Console.ReadLine()!;
+
+        var contact = contacts.FirstOrDefault(c => c.Name.Equals(nameToUpdate, StringComparison.OrdinalIgnoreCase));
+
+        if (contact is null)
+        {
+            Console.WriteLine("Contact does not exist!");
+            return;
+        }
+
+        Console.WriteLine($"Current Name: {contact.Name}");
+        Console.WriteLine($"Current Phone Number: {contact.PhoneNumber}");
+
+        Console.Write("Update contact name (Leave blank to keep current): ");
+        string newName = Console.ReadLine()!;
+
+        if (!string.IsNullOrWhiteSpace(newName)) //CRUD - Create, Read, Update, Delete
+        {
+            contact.Name = newName;
+        }
+
+        Console.Write("Update contact phone (Leave blank to keep current): ");
+        string newPhone = Console.ReadLine()!;
+
+        if (!string.IsNullOrWhiteSpace(newPhone))
+        {
+            if (contacts.Any(c => c != contact && c.PhoneNumber == newPhone))
+            {
+                Console.WriteLine($"Contact with '{newPhone}' already exist for another contact. Update aborted!");
+
+                return;
+            }
+            contact.PhoneNumber = newPhone;
+        }
+
+        Console.WriteLine("Contact updated successfully!");
+    }
+
+    public void DeleteContact()
+    {
+        Console.Write("Enter phone contact you want to delete: ");
+        string phoneToDelete = Console.ReadLine()!;
+
+        var contact = contacts.FirstOrDefault(c => c.PhoneNumber.Equals(phoneToDelete, StringComparison.OrdinalIgnoreCase));
+
+        if (contact is null)
+        {
+            Console.WriteLine("Contact does not exist!");
+            return;
+        }
+
+        Console.WriteLine($"Current Name: {contact.Name}");
+        Console.WriteLine($"Current Phone Number: {contact.PhoneNumber}");
+
+        contacts.Remove(contact);
+        Console.WriteLine("Contact deleted successfully!");
     }
 }

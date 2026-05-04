@@ -43,10 +43,10 @@ public class Menu
                     managerService.SearchContact2();
                     break;
                 case 4:
-                    Console.WriteLine("Update Contact");
+                    managerService.UpdateContact();
                     break;
                 case 5:
-                    Console.WriteLine("Delete Contact");
+                    managerService.DeleteContact();
                     break;
                 default:
                     Console.WriteLine("Invalid choice input! Please try again.");
